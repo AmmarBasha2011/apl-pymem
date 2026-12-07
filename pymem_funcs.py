@@ -1,0 +1,266 @@
+"""مولّد تلقائياً — مكتبة pymem لـ APL.
+
+مكتبة pymem للغة APL.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية pymem، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
+"""
+
+import re
+
+PYMEM_FUNCS = {
+    "بيميم_استثناء_بروسيس_خطأ": "pymem.exception.ProcessError",
+    "بيميم_استثناء_بروسيس_نوت_فاوند": "pymem.exception.ProcessNotFound",
+    "بيميم_استثناء_بيميم_اليجنمينت_خطأ": "pymem.exception.PymemAlignmentError",
+    "بيميم_استثناء_بيميم_خطأ": "pymem.exception.PymemError",
+    "بيميم_استثناء_بيميم_ميموري_خطأ": "pymem.exception.PymemMemoryError",
+    "بيميم_استثناء_بيميم_نوع_خطأ": "pymem.exception.PymemTypeError",
+    "بيميم_استثناء_كاولد_نوت_افتح_بروسيس": "pymem.exception.CouldNotOpenProcess",
+    "بيميم_استثناء_ميموري_اقرأ_خطأ": "pymem.exception.MemoryReadError",
+    "بيميم_استثناء_ميموري_اكتب_خطأ": "pymem.exception.MemoryWriteError",
+    "بيميم_استثناء_وين_API_خطأ": "pymem.exception.WinAPIError",
+    "بيميم_باتيرن_باتيرن_سكان_كل": "pymem.pattern.pattern_scan_all",
+    "بيميم_باتيرن_باتيرن_سكان_مودول": "pymem.pattern.pattern_scan_module",
+    "بيميم_باتيرن_سكان_باتيرن_باج": "pymem.pattern.scan_pattern_page",
+    "بيميم_بتيبيس_ريموت_بوينتير": "pymem.ptypes.RemotePointer",
+    "بيميم_بروسيس_أساس_مودول": "pymem.process.base_module",
+    "بيميم_بروسيس_أغلق_هاندل": "pymem.process.close_handle",
+    "بيميم_بروسيس_افتح": "pymem.process.open",
+    "بيميم_بروسيس_افتح_ثريد": "pymem.process.open_thread",
+    "بيميم_بروسيس_افتح_مين_ثريد": "pymem.process.open_main_thread",
+    "بيميم_بروسيس_بروسيس_فروم_اسم": "pymem.process.process_from_name",
+    "بيميم_بروسيس_بروسيس_فروم_يد": "pymem.process.process_from_id",
+    "بيميم_بروسيس_جلب_بروسيس_توكين": "pymem.process.get_process_token",
+    "بيميم_بروسيس_جلب_بيثون_دل": "pymem.process.get_python_dll",
+    "بيميم_بروسيس_جلب_لويد": "pymem.process.get_luid",
+    "بيميم_بروسيس_ضبط_ديبوج_بريفيليج": "pymem.process.set_debug_privilege",
+    "بيميم_بروسيس_قائمة_بروسيسيس": "pymem.process.list_processes",
+    "بيميم_بروسيس_مودول_فروم_اسم": "pymem.process.module_from_name",
+    "بيميم_بروسيس_هل_64_بيت": "pymem.process.is_64_bit",
+    "بيميم_بروسيس_هل_و_64": "pymem.process.is_wow64",
+    "بيميم_بروسيس_ينجيكت_دل_فروم_انسي": "pymem.process.inject_dll_from_ansi",
+    "بيميم_بروسيس_ينجيكت_دل_فروم_مسار": "pymem.process.inject_dll_from_path",
+    "بيميم_بروسيس_ينوم_بروسيس_ثريد": "pymem.process.enum_process_thread",
+    "بيميم_بروسيس_ينوم_بروسيس_مودول": "pymem.process.enum_process_module",
+    "بيميم_بيميم": "pymem.Pymem",
+    "بيميم_بيميم_أغلق_بروسيس": "pymem.Pymem.close_process",
+    "بيميم_بيميم_افتح_بروسيس_فروم_اسم": "pymem.Pymem.open_process_from_name",
+    "بيميم_بيميم_افتح_بروسيس_فروم_يد": "pymem.Pymem.open_process_from_id",
+    "بيميم_بيميم_اقرأ_بايتات": "pymem.Pymem.read_bytes",
+    "بيميم_بيميم_اقرأ_حرف": "pymem.Pymem.read_char",
+    "بيميم_بيميم_اقرأ_داوبل": "pymem.Pymem.read_double",
+    "بيميم_بيميم_اقرأ_شورت": "pymem.Pymem.read_short",
+    "بيميم_بيميم_اقرأ_صحيح": "pymem.Pymem.read_int",
+    "بيميم_بيميم_اقرأ_عشري": "pymem.Pymem.read_float",
+    "بيميم_بيميم_اقرأ_كتيب": "pymem.Pymem.read_ctype",
+    "بيميم_بيميم_اقرأ_لونج": "pymem.Pymem.read_long",
+    "بيميم_بيميم_اقرأ_لونجلونج": "pymem.Pymem.read_longlong",
+    "بيميم_بيميم_اقرأ_منطقي": "pymem.Pymem.read_bool",
+    "بيميم_بيميم_اقرأ_نص": "pymem.Pymem.read_string",
+    "بيميم_بيميم_اقرأ_وتشار": "pymem.Pymem.read_uchar",
+    "بيميم_بيميم_اقرأ_وشورت": "pymem.Pymem.read_ushort",
+    "بيميم_بيميم_اقرأ_ولونج": "pymem.Pymem.read_ulong",
+    "بيميم_بيميم_اقرأ_ولونجلونج": "pymem.Pymem.read_ulonglong",
+    "بيميم_بيميم_اقرأ_وينت": "pymem.Pymem.read_uint",
+    "بيميم_بيميم_اكتب_بايتات": "pymem.Pymem.write_bytes",
+    "بيميم_بيميم_اكتب_حرف": "pymem.Pymem.write_char",
+    "بيميم_بيميم_اكتب_داوبل": "pymem.Pymem.write_double",
+    "بيميم_بيميم_اكتب_شورت": "pymem.Pymem.write_short",
+    "بيميم_بيميم_اكتب_صحيح": "pymem.Pymem.write_int",
+    "بيميم_بيميم_اكتب_عشري": "pymem.Pymem.write_float",
+    "بيميم_بيميم_اكتب_كتيب": "pymem.Pymem.write_ctype",
+    "بيميم_بيميم_اكتب_لونج": "pymem.Pymem.write_long",
+    "بيميم_بيميم_اكتب_لونجلونج": "pymem.Pymem.write_longlong",
+    "بيميم_بيميم_اكتب_منطقي": "pymem.Pymem.write_bool",
+    "بيميم_بيميم_اكتب_نص": "pymem.Pymem.write_string",
+    "بيميم_بيميم_اكتب_وتشار": "pymem.Pymem.write_uchar",
+    "بيميم_بيميم_اكتب_وشورت": "pymem.Pymem.write_ushort",
+    "بيميم_بيميم_اكتب_ولونج": "pymem.Pymem.write_ulong",
+    "بيميم_بيميم_اكتب_ولونجلونج": "pymem.Pymem.write_ulonglong",
+    "بيميم_بيميم_اكتب_وينت": "pymem.Pymem.write_uint",
+    "بيميم_بيميم_الوكات": "pymem.Pymem.allocate",
+    "بيميم_بيميم_باتيرن_سكان_كل": "pymem.Pymem.pattern_scan_all",
+    "بيميم_بيميم_باتيرن_سكان_مودول": "pymem.Pymem.pattern_scan_module",
+    "بيميم_بيميم_بدء_ثريد": "pymem.Pymem.start_thread",
+    "بيميم_بيميم_تشيك_و_64": "pymem.Pymem.check_wow64",
+    "بيميم_بيميم_ريسولف_وفسيتس": "pymem.Pymem.resolve_offsets",
+    "بيميم_بيميم_فري": "pymem.Pymem.free",
+    "بيميم_بيميم_قائمة_مودوليس": "pymem.Pymem.list_modules",
+    "بيميم_بيميم_هل_64_بيت": "pymem.Pymem.is_64_bit",
+    "بيميم_بيميم_ينجيكت_بيثون_شيلكود": "pymem.Pymem.inject_python_shellcode",
+    "بيميم_بيميم_ينجيكت_بيثون_ينتيربريتير": "pymem.Pymem.inject_python_interpreter",
+    "بيميم_ثريد_ثريد": "pymem.thread.Thread",
+    "بيميم_ديسابل_ديبريكاتيد_وارنينجس": "pymem.disable_deprecated_warnings",
+    "بيميم_ريساورسيس_ادفابي_32_موك_وبجيكت": "pymem.ressources.advapi32.MockObject",
+    "بيميم_ريساورسيس_بسابي_موك_وبجيكت": "pymem.ressources.psapi.MockObject",
+    "بيميم_ريساورسيس_ستروكتور_LUID": "pymem.ressources.structure.LUID",
+    "بيميم_ريساورسيس_ستروكتور_LUID_AND_اتريبوتيس": "pymem.ressources.structure.LUID_AND_ATTRIBUTES",
+    "بيميم_ريساورسيس_ستروكتور_LUID_AND_اتريبوتيس_جلب_اسم": "pymem.ressources.structure.LUID_AND_ATTRIBUTES.get_name",
+    "بيميم_ريساورسيس_ستروكتور_LUID_AND_اتريبوتيس_هل_ينابليد": "pymem.ressources.structure.LUID_AND_ATTRIBUTES.is_enabled",
+    "بيميم_ريساورسيس_ستروكتور_LUID_AND_اتريبوتيس_ينابل": "pymem.ressources.structure.LUID_AND_ATTRIBUTES.enable",
+    "بيميم_ريساورسيس_ستروكتور_NT_TIB": "pymem.ressources.structure.NT_TIB",
+    "بيميم_ريساورسيس_ستروكتور_SE_TOKEN_بريفيليج": "pymem.ressources.structure.SE_TOKEN_PRIVILEGE",
+    "بيميم_ريساورسيس_ستروكتور_SMALL_TEB": "pymem.ressources.structure.SMALL_TEB",
+    "بيميم_ريساورسيس_ستروكتور_TIB_UNION": "pymem.ressources.structure.TIB_UNION",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN": "pymem.ressources.structure.TOKEN",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN_بريفيليجيس": "pymem.ressources.structure.TOKEN_PRIVILEGES",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN_بريفيليجيس_جلب_اري": "pymem.ressources.structure.TOKEN_PRIVILEGES.get_array",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس": "pymem.ressources.structure.PROCESS",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_ينتري_32": "pymem.ressources.structure.ProcessEntry32",
+    "بيميم_ريساورسيس_ستروكتور_ثريد_BASIC_ينفورماتيون": "pymem.ressources.structure.THREAD_BASIC_INFORMATION",
+    "بيميم_ريساورسيس_ستروكتور_ثريد_كونتيكست": "pymem.ressources.structure.ThreadContext",
+    "بيميم_ريساورسيس_ستروكتور_ثريد_ينتري_32": "pymem.ressources.structure.ThreadEntry32",
+    "بيميم_ريساورسيس_ستروكتور_سيستيم_INFO": "pymem.ressources.structure.SYSTEM_INFO",
+    "بيميم_ريساورسيس_ستروكتور_سيكوريتي_اتريبوتيس": "pymem.ressources.structure.SECURITY_ATTRIBUTES",
+    "بيميم_ريساورسيس_ستروكتور_فلوتينج_SAVE_AREA": "pymem.ressources.structure.FLOATING_SAVE_AREA",
+    "بيميم_ريساورسيس_ستروكتور_فيليتيم": "pymem.ressources.structure.FILETIME",
+    "بيميم_ريساورسيس_ستروكتور_كلينت_ID": "pymem.ressources.structure.CLIENT_ID",
+    "بيميم_ريساورسيس_ستروكتور_مودول_ينتري_32": "pymem.ressources.structure.ModuleEntry32",
+    "بيميم_ريساورسيس_ستروكتور_مودولينفو": "pymem.ressources.structure.MODULEINFO",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_BASIC_ينفورماتيون32": "pymem.ressources.structure.MEMORY_BASIC_INFORMATION32",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_BASIC_ينفورماتيون64": "pymem.ressources.structure.MEMORY_BASIC_INFORMATION64",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_STATE": "pymem.ressources.structure.MEMORY_STATE",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_TYPES": "pymem.ressources.structure.MEMORY_TYPES",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_بروتيكتيون": "pymem.ressources.structure.MEMORY_PROTECTION",
+    "بيميم_ريساورسيس_ستروكتور_ينوم_بروسيس_مودول_EX": "pymem.ressources.structure.EnumProcessModuleEX",
+    "بيميم_ريساورسيس_كيرنيل_32_موك_وبجيكت": "pymem.ressources.kernel32.MockObject",
+    "بيميم_ريساورسيس_موك_وبجيكت": "pymem.ressources.MockObject",
+    "بيميم_ريساورسيس_نتدل_موك_وبجيكت": "pymem.ressources.ntdll.MockObject",
+    "بيميم_ميموري_اقرأ_بايتات": "pymem.memory.read_bytes",
+    "بيميم_ميموري_اقرأ_حرف": "pymem.memory.read_char",
+    "بيميم_ميموري_اقرأ_داوبل": "pymem.memory.read_double",
+    "بيميم_ميموري_اقرأ_شورت": "pymem.memory.read_short",
+    "بيميم_ميموري_اقرأ_صحيح": "pymem.memory.read_int",
+    "بيميم_ميموري_اقرأ_عشري": "pymem.memory.read_float",
+    "بيميم_ميموري_اقرأ_كتيب": "pymem.memory.read_ctype",
+    "بيميم_ميموري_اقرأ_لونج": "pymem.memory.read_long",
+    "بيميم_ميموري_اقرأ_لونجلونج": "pymem.memory.read_longlong",
+    "بيميم_ميموري_اقرأ_منطقي": "pymem.memory.read_bool",
+    "بيميم_ميموري_اقرأ_نص": "pymem.memory.read_string",
+    "بيميم_ميموري_اقرأ_وتشار": "pymem.memory.read_uchar",
+    "بيميم_ميموري_اقرأ_وشورت": "pymem.memory.read_ushort",
+    "بيميم_ميموري_اقرأ_ولونج": "pymem.memory.read_ulong",
+    "بيميم_ميموري_اقرأ_ولونجلونج": "pymem.memory.read_ulonglong",
+    "بيميم_ميموري_اقرأ_وينت": "pymem.memory.read_uint",
+    "بيميم_ميموري_اكتب_بايتات": "pymem.memory.write_bytes",
+    "بيميم_ميموري_اكتب_حرف": "pymem.memory.write_char",
+    "بيميم_ميموري_اكتب_داوبل": "pymem.memory.write_double",
+    "بيميم_ميموري_اكتب_شورت": "pymem.memory.write_short",
+    "بيميم_ميموري_اكتب_صحيح": "pymem.memory.write_int",
+    "بيميم_ميموري_اكتب_عشري": "pymem.memory.write_float",
+    "بيميم_ميموري_اكتب_كتيب": "pymem.memory.write_ctype",
+    "بيميم_ميموري_اكتب_لونج": "pymem.memory.write_long",
+    "بيميم_ميموري_اكتب_لونجلونج": "pymem.memory.write_longlong",
+    "بيميم_ميموري_اكتب_منطقي": "pymem.memory.write_bool",
+    "بيميم_ميموري_اكتب_نص": "pymem.memory.write_string",
+    "بيميم_ميموري_اكتب_وتشار": "pymem.memory.write_uchar",
+    "بيميم_ميموري_اكتب_وشورت": "pymem.memory.write_ushort",
+    "بيميم_ميموري_اكتب_ولونج": "pymem.memory.write_ulong",
+    "بيميم_ميموري_اكتب_ولونجلونج": "pymem.memory.write_ulonglong",
+    "بيميم_ميموري_اكتب_وينت": "pymem.memory.write_uint",
+    "بيميم_ميموري_الوكات_ميموري": "pymem.memory.allocate_memory",
+    "بيميم_ميموري_فري_ميموري": "pymem.memory.free_memory",
+    "بيميم_ميموري_فيرتوال_كويري": "pymem.memory.virtual_query",
+}
+
+PYMEM_CONSTS = {
+    "بيميم_ريساورسيس_ستروكتور_MAX_مودول_نامي32": "pymem.ressources.structure.MAX_MODULE_NAME32",
+    "بيميم_ريساورسيس_ستروكتور_PTR_SIZE": "pymem.ressources.structure.PTR_SIZE",
+    "بيميم_ريساورسيس_ستروكتور_SE_TOKEN_بريفيليج_SE_بريفيليج_USED_FOR_اكسيس": "pymem.ressources.structure.SE_TOKEN_PRIVILEGE.SE_PRIVILEGE_USED_FOR_ACCESS",
+    "بيميم_ريساورسيس_ستروكتور_SE_TOKEN_بريفيليج_SE_بريفيليج_ريموفيد": "pymem.ressources.structure.SE_TOKEN_PRIVILEGE.SE_PRIVILEGE_REMOVED",
+    "بيميم_ريساورسيس_ستروكتور_SE_TOKEN_بريفيليج_SE_بريفيليج_ينابليد": "pymem.ressources.structure.SE_TOKEN_PRIVILEGE.SE_PRIVILEGE_ENABLED",
+    "بيميم_ريساورسيس_ستروكتور_SE_TOKEN_بريفيليج_SE_بريفيليج_ينابليد_BY_افتراضي": "pymem.ressources.structure.SE_TOKEN_PRIVILEGE.SE_PRIVILEGE_ENABLED_BY_DEFAULT",
+    "بيميم_ريساورسيس_ستروكتور_SIZE_OF_80387_ريجيستيرس": "pymem.ressources.structure.SIZE_OF_80387_REGISTERS",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN_TOKEN_ALL_اكسيس": "pymem.ressources.structure.TOKEN.TOKEN_ALL_ACCESS",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN_TOKEN_QUERY": "pymem.ressources.structure.TOKEN.TOKEN_QUERY",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN_TOKEN_QUERY_ساورك": "pymem.ressources.structure.TOKEN.TOKEN_QUERY_SOURCE",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN_TOKEN_ادجوست_افتراضي": "pymem.ressources.structure.TOKEN.TOKEN_ADJUST_DEFAULT",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN_TOKEN_ادجوست_بريفيليجيس": "pymem.ressources.structure.TOKEN.TOKEN_ADJUST_PRIVILEGES",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN_TOKEN_ادجوست_جراوبس": "pymem.ressources.structure.TOKEN.TOKEN_ADJUST_GROUPS",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN_TOKEN_ادجوست_سيسيونيد": "pymem.ressources.structure.TOKEN.TOKEN_ADJUST_SESSIONID",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN_TOKEN_اسيجن_بريماري": "pymem.ressources.structure.TOKEN.TOKEN_ASSIGN_PRIMARY",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN_TOKEN_دوبليكات": "pymem.ressources.structure.TOKEN.TOKEN_DUPLICATE",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN_TOKEN_يمبيرسونات": "pymem.ressources.structure.TOKEN.TOKEN_IMPERSONATE",
+    "بيميم_ريساورسيس_ستروكتور_TOKEN_ستاندارد_ريغتس_ريكويريد": "pymem.ressources.structure.TOKEN.STANDARD_RIGHTS_REQUIRED",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_READ_كونترول": "pymem.ressources.structure.PROCESS.READ_CONTROL",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_WRITE_DAC": "pymem.ressources.structure.PROCESS.WRITE_DAC",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_WRITE_OWNER": "pymem.ressources.structure.PROCESS.WRITE_OWNER",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_احذف": "pymem.ressources.structure.PROCESS.DELETE",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_بروسيس_ALL_اكسيس": "pymem.ressources.structure.PROCESS.PROCESS_ALL_ACCESS",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_بروسيس_DUP_هاندل": "pymem.ressources.structure.PROCESS.PROCESS_DUP_HANDLE",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_بروسيس_QUERY_ليميتيد_ينفورماتيون": "pymem.ressources.structure.PROCESS.PROCESS_QUERY_LIMITED_INFORMATION",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_بروسيس_QUERY_ينفورماتيون": "pymem.ressources.structure.PROCESS.PROCESS_QUERY_INFORMATION",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_بروسيس_SET_QUOTA": "pymem.ressources.structure.PROCESS.PROCESS_SET_QUOTA",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_بروسيس_SET_ينفورماتيون": "pymem.ressources.structure.PROCESS.PROCESS_SET_INFORMATION",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_بروسيس_VM_READ": "pymem.ressources.structure.PROCESS.PROCESS_VM_READ",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_بروسيس_VM_WRITE": "pymem.ressources.structure.PROCESS.PROCESS_VM_WRITE",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_بروسيس_VM_وبيراتيون": "pymem.ressources.structure.PROCESS.PROCESS_VM_OPERATION",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_بروسيس_إنشاء_بروسيس": "pymem.ressources.structure.PROCESS.PROCESS_CREATE_PROCESS",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_بروسيس_إنشاء_ثريد": "pymem.ressources.structure.PROCESS.PROCESS_CREATE_THREAD",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_بروسيس_تيرمينات": "pymem.ressources.structure.PROCESS.PROCESS_TERMINATE",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_بروسيس_سوسبيند_ريسوم": "pymem.ressources.structure.PROCESS.PROCESS_SUSPEND_RESUME",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_ستاندارد_ريغتس_ريكويريد": "pymem.ressources.structure.PROCESS.STANDARD_RIGHTS_REQUIRED",
+    "بيميم_ريساورسيس_ستروكتور_بروسيس_سينتشرونيز": "pymem.ressources.structure.PROCESS.SYNCHRONIZE",
+    "بيميم_ريساورسيس_ستروكتور_ماكسيموم_سوبورتيد_يكستينسيون": "pymem.ressources.structure.MAXIMUM_SUPPORTED_EXTENSION",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_STATE_MEM_FREE": "pymem.ressources.structure.MEMORY_STATE.MEM_FREE",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_STATE_MEM_ديكوميت": "pymem.ressources.structure.MEMORY_STATE.MEM_DECOMMIT",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_STATE_MEM_ريسيرف": "pymem.ressources.structure.MEMORY_STATE.MEM_RESERVE",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_STATE_MEM_ريليس": "pymem.ressources.structure.MEMORY_STATE.MEM_RELEASE",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_STATE_MEM_كوميت": "pymem.ressources.structure.MEMORY_STATE.MEM_COMMIT",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_TYPES_MEM_IMAGE": "pymem.ressources.structure.MEMORY_TYPES.MEM_IMAGE",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_TYPES_MEM_بريفات": "pymem.ressources.structure.MEMORY_TYPES.MEM_PRIVATE",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_TYPES_MEM_مابيد": "pymem.ressources.structure.MEMORY_TYPES.MEM_MAPPED",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_بروتيكتيون_PAGE_GUARD": "pymem.ressources.structure.MEMORY_PROTECTION.PAGE_GUARD",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_بروتيكتيون_PAGE_ريدوريت": "pymem.ressources.structure.MEMORY_PROTECTION.PAGE_READWRITE",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_بروتيكتيون_PAGE_ريدونلي": "pymem.ressources.structure.MEMORY_PROTECTION.PAGE_READONLY",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_بروتيكتيون_PAGE_نوكاتش": "pymem.ressources.structure.MEMORY_PROTECTION.PAGE_NOCACHE",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_بروتيكتيون_PAGE_نوكسيس": "pymem.ressources.structure.MEMORY_PROTECTION.PAGE_NOACCESS",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_بروتيكتيون_PAGE_وريتيكوبي": "pymem.ressources.structure.MEMORY_PROTECTION.PAGE_WRITECOPY",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_بروتيكتيون_PAGE_وريتيكومبين": "pymem.ressources.structure.MEMORY_PROTECTION.PAGE_WRITECOMBINE",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_بروتيكتيون_PAGE_يكسيكوت": "pymem.ressources.structure.MEMORY_PROTECTION.PAGE_EXECUTE",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_بروتيكتيون_PAGE_يكسيكوت_READ": "pymem.ressources.structure.MEMORY_PROTECTION.PAGE_EXECUTE_READ",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_بروتيكتيون_PAGE_يكسيكوت_ريدوريت": "pymem.ressources.structure.MEMORY_PROTECTION.PAGE_EXECUTE_READWRITE",
+    "بيميم_ريساورسيس_ستروكتور_ميموري_بروتيكتيون_PAGE_يكسيكوت_وريتيكوبي": "pymem.ressources.structure.MEMORY_PROTECTION.PAGE_EXECUTE_WRITECOPY",
+    "بيميم_ريساورسيس_ستروكتور_ينوم_بروسيس_مودول_EX_LIST_مودوليس_32BIT": "pymem.ressources.structure.EnumProcessModuleEX.LIST_MODULES_32BIT",
+    "بيميم_ريساورسيس_ستروكتور_ينوم_بروسيس_مودول_EX_LIST_مودوليس_64BIT": "pymem.ressources.structure.EnumProcessModuleEX.LIST_MODULES_64BIT",
+    "بيميم_ريساورسيس_ستروكتور_ينوم_بروسيس_مودول_EX_LIST_مودوليس_ALL": "pymem.ressources.structure.EnumProcessModuleEX.LIST_MODULES_ALL",
+    "بيميم_ريساورسيس_ستروكتور_ينوم_بروسيس_مودول_EX_LIST_مودوليس_افتراضي": "pymem.ressources.structure.EnumProcessModuleEX.LIST_MODULES_DEFAULT",
+}
+
+IMPORT_MODULES = ['pymem', 'pymem.exception', 'pymem.memory', 'pymem.pattern', 'pymem.process', 'pymem.ptypes', 'pymem.ressources', 'pymem.ressources.advapi32', 'pymem.ressources.kernel32', 'pymem.ressources.ntdll', 'pymem.ressources.psapi', 'pymem.ressources.structure', 'pymem.thread']
+IMPORT_CHECK = r"(?<![\w.])(?:pymem)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
+
+PYMEM_HELP = [
+    "# pymem - مكتبة pymem للغة APL",
+]
+
+_PYMEM_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _pymem_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in PYMEM_CONSTS:
+        return PYMEM_CONSTS[word]
+    if word in PYMEM_FUNCS:
+        return PYMEM_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def PYMEM_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _PYMEM_TOKEN.sub(_pymem_replace, text)
