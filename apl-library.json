@@ -1,20 +1,20 @@
 {
-  "name": "pymem",
-  "package": "Pymem",
-  "version": "1.0.0",
-  "title": "مكتبة pymem — مكتبة pymem للغة APL للغة APL",
-  "description": "مكتبة pymem للغة APL. كلمات عربية للغة APL تلف حزمة pymem.",
-  "entry": "pymem_funcs.py",
-  "license": "PSF-2.0",
-  "python": ">=3.9",
-  "requires": [
-    "Pymem"
-  ],
-  "libraries": [],
-  "keywords": [
-    "apl",
-    "arabic",
-    "pymem"
-  ],
-  "homepage": "https://github.com/AmmarBasha2011/apl-pymem"
+ "name": "pymem",
+ "package": "Pymem",
+ "version": "1.0.0",
+ "title": "مكتبة pymem للغة APL",
+ "description": "مكتبة pymem للغة APL. كلمات عربية للغة APL تلف حزمة pymem.",
+ "entry": "pymem_funcs.py",
+ "license": "PSF-2.0",
+ "python": ">=3.9",
+ "requires": [
+  "Pymem"
+ ],
+ "libraries": [],
+ "keywords": [
+  "apl",
+  "arabic",
+  "pymem"
+ ],
+ "homepage": "https://github.com/AmmarBasha2011/apl-pymem"
 }
